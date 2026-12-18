@@ -1,35 +1,60 @@
-
+---
+#################################
+#################################
+## Super Linter GitHub Actions ##
+#################################
+#################################
 name: Lint Code Base
 
+#
+# Documentation:
+# https://github.com
+#
+
+#############################
+# Start the job on all push #
+#############################
 on:
   push:
-    branches:
-      - main
-      - "feature/**"
-
+    branches-ignore: [master, main]
+    # Remove the line above to run when pushing to master
   pull_request:
-    branches:
-      - main
+    branches: [master, main]
 
-permissions:
-  contents: read
-  statuses: write
-
+###############
+# Set the Job #
+###############
 jobs:
-  lint:
-    name: Super-Linter
+  build:
+    # Name the Job
+    name: Lint Code Base
+    # Set the agent to run on
     runs-on: ubuntu-latest
 
+    ##################
+    # Load all steps #
+    ##################
     steps:
+      ##########################
+      # Checkout the code base #
+      ##########################
       - name: Checkout Code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v3
         with:
+          # Full git history is needed to get a proper
+          # list of changed files within `super-linter`
           fetch-depth: 0
 
+      - name: Fetch base branch context
+        run: git fetch --no-tags --prune --depth=1 origin main:main
+
+      ################################
+      # Run Linter against code base #
+      ################################
       - name: Lint Code Base
-        uses: super-linter/super-linter@v7
+        uses: github/super-linter@v4
         env:
+          VALIDATE_ALL_CODEBASE: false
+          # Change to 'master' if your main branch differs
           DEFAULT_BRANCH: main
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VALIDATE_ALL_CODEBASE: false
-          LOG_LEVEL: DEBUG
