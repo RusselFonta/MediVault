@@ -19,6 +19,10 @@
       "attrs": {}
     }
   ],
-  "connections": [],
+  "connections": [
+    ["dht1:VCC", "esp:3V3","red",[]],
+    ["dht1:SDA", "esp:4", "green",[]],
+    ["dht1:GND", "esp:GND.1", "black",[]]
+  ],
   "dependencies": {}
 }
