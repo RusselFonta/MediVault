@@ -10,29 +10,32 @@
 #define SCREEN_WIDTH 128
 #define SCREEN_HEIGHT 64
 #define OLED_RESET -1
-#define SCREEN_ADDRESS  0x3C
+#define SCREEN_ADDRESS 0x3C
 
 DHT dht(DHTPIN, DHTTYPE);
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
-void setup() {
+void setup()
+{
     Serial.begin(115200);
 
     dht.begin();
     Wire.begin();
 
-    if(!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)){
+    if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS))
+    {
         Serial.println("the initialzation of the OLED failed!");
-        while(true);
+        while (true)
+            ;
     }
 
     display.clearDisplay();
     display.setTextSize(1);
     display.setTextColor(SSD1306_WHITE);
-    display.setCursor(0,0);
+    display.setCursor(0, 0);
     display.println("mediVault");
     display.println("system Starting");
-    
+
     Serial.println("the OLED inittailization is success!");
     Serial.println("DHT22 sensor initialized");
     Serial.println("MediVault is starting...");
@@ -40,26 +43,28 @@ void setup() {
     display.display();
 }
 
- void readSensor(){
-        float temperature = dht.readTemperature();
-        float humidity = dht.readHumidity();
+void readSensor()
+{
+    float temperature = dht.readTemperature();
+    float humidity = dht.readHumidity();
 
-        if(isnan(temperature) || isnan(humidity)){
-            Serial.println("failed to read from DHT sensor!");
-            return;
-        }
-
-        Serial.print("Temperature: ");
-        Serial.print(temperature);
-        Serial.println(" °C");
-
-        Serial.print("Humidity: ");
-        Serial.print(humidity);
-        Serial.println(" %");
-
+    if (isnan(temperature) || isnan(humidity))
+    {
+        Serial.println("failed to read from DHT sensor!");
+        return;
     }
 
-void loop() {
+    Serial.print("Temperature: ");
+    Serial.print(temperature);
+    Serial.println(" °C");
+
+    Serial.print("Humidity: ");
+    Serial.print(humidity);
+    Serial.println(" %");
+}
+
+void loop()
+{
     Serial.println("System is running...");
 
     readSensor();
