@@ -17,12 +17,24 @@
       "top": -80,
       "left": 200,
       "attrs": {}
+    },
+    {
+        "type": "wokwi-ssd1306",
+        "id": "oled",
+        "top": 150,
+        "left": 250,
+        "attrs": {}
     }
   ],
   "connections": [
     ["dht1:VCC", "esp:3V3","red",[]],
     ["dht1:SDA", "esp:4", "green",[]],
-    ["dht1:GND", "esp:GND.1", "black",[]]
+    ["dht1:GND", "esp:GND.1", "black",[]],
+
+    ["oled:SDA", "esp:21", "yellow", []],
+    ["oled:VCC", "esp:3V3", "blue", []],
+    ["oled:SCL", "esp:22", "orange", []],
+    ["oled:GND", "esp:GND.2", "black", []]
   ],
   "dependencies": {}
 }
