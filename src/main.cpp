@@ -51,6 +51,12 @@ void readSensor()
     if (isnan(temperature) || isnan(humidity))
     {
         Serial.println("failed to read from DHT sensor!");
+
+        display.clearDisplay();
+        display.setCursor(0,0);
+        display.println("MediVault");
+        display.println("Sensor Error!");
+        display.display();
         return;
     }
 
@@ -61,6 +67,24 @@ void readSensor()
     Serial.print("Humidity: ");
     Serial.print(humidity);
     Serial.println(" %");
+
+    // OlED display
+    display.clearDisplay();
+    display.setCursor(0,0);
+    display.setTextSize(1);
+    display.println("MediVault Monitoring");
+    display.println("--------------------");
+
+    display.print("Temperature: ");
+    display.print(temperature,1);
+    display.println(" °C");
+
+    display.print("Humidity: ");
+    display.print(humidity,1);
+    display.println(" %");
+
+    display.display();
+
 }
 
 void loop()
