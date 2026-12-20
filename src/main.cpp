@@ -18,13 +18,22 @@ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
 
 struct MedicineProfile {
     String name;
+    String brand;
+    String formulation;
+
     float minTempearture;
     float maxTemperature;
     float maxHumidity;
 
 };
 
-MedicineProfile medicines[Max_Medicines];
+// storing medicine profile and available quantity
+struct MedicineInventory {
+    MedicineProfile profile;
+    int quantity;
+};
+
+MedicineInventory medicines[Max_Medicines];
 int medicineCount = 0;
 
 void setup()
