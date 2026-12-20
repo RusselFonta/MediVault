@@ -11,9 +11,21 @@
 #define SCREEN_HEIGHT 64
 #define OLED_RESET -1
 #define SCREEN_ADDRESS 0x3C
+#define Max_Medicines 10
 
 DHT dht(DHTPIN, DHTTYPE);
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
+struct MedicineProfile {
+    String name;
+    float minTempearture;
+    float maxTemperature;
+    float maxHumidity;
+
+};
+
+MedicineProfile medicines[Max_Medicines];
+int medicineCount = 0;
 
 void setup()
 {
