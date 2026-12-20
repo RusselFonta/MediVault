@@ -43,7 +43,24 @@ int findMedicine(String medicineName) {
         }
     }
 
-    return -1
+    return -1;
+}
+
+// incrementing medicine quantity logic
+void increaseQuantity(String medicineName){
+    int index = findMedicine(medicineName);
+    if( index == -1){
+        Serial.println("Medicine not found!");
+        return;
+    }
+
+    medicines[index].quantity++;
+    Serial.println("Medicine quantity updated!");
+    Serial.print("Medicine: ");
+    Serial.println(medicines[index].profile.name);
+
+    Serial.print("New quantity: ");
+    Serial.println(medicines[index].quantity);
 }
 
 void setup()
