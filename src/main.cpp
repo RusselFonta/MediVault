@@ -36,6 +36,16 @@ struct MedicineInventory {
 MedicineInventory medicines[Max_Medicines];
 int medicineCount = 0;
 
+int findMedicine(String medicineName) {
+    for(int i = 0 ; i < medicineCount; i++){
+        if(medicines[i].profile.name.equalsIgnoreCase(medicineName)){
+            return 1;
+        }
+    }
+
+    return -1
+}
+
 void setup()
 {
     Serial.begin(115200);
