@@ -63,6 +63,30 @@ void increaseQuantity(String medicineName){
     Serial.println(medicines[index].quantity);
 }
 
+// Decrementing medicine quantity logic
+void decreaseQuantity(String medicineName){
+    int index =findMedicine(medicineName);
+    if(index == -1){
+        Serial.println("Medicine not found!");
+        return;
+    }
+
+    if(medicines[index].quantity <= 0){
+        Serial.println("No medecine available to remove!");
+            return;
+    }
+
+    medicines[index].quantity--;
+
+    Serial.println("Medicine quantity updated!");
+    Serial.print("Medicine: ");
+    Serial.println(medicines[index].profile.name);
+
+    Serial.print("New quantity: ");
+    Serial.print(medicines[index].quantity);
+
+}
+
 void setup()
 {
     Serial.begin(115200);
