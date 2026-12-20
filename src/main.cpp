@@ -87,6 +87,23 @@ void decreaseQuantity(String medicineName){
 
 }
 
+// function to register a new medicine product
+bool registerMedicine(MedicineProfile newMedicine, int initilalQuantity){
+    if(medicineCount >= Max_Medicines){
+        Serial.println("Medicine Inventory is full!");
+            return false;
+    }
+
+    medicines[medicineCount].profile = newMedicine;
+    medicines[medicineCount].quantity = initilalQuantity;
+
+     medicineCount++;
+
+     Serial.println("Medicine registered succefully!");
+     return true;
+
+};
+
 void setup()
 {
     Serial.begin(115200);
