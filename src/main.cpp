@@ -36,9 +36,9 @@ struct MedicineInventory {
 MedicineInventory medicines[Max_Medicines];
 int medicineCount = 0;
 
-int findMedicine(String medicineName) {
+int findMedicine(String medicineName, String brand, String formulation) {
     for(int i = 0 ; i < medicineCount; i++){
-        if(medicines[i].profile.name.equalsIgnoreCase(medicineName)){
+        if(medicines[i].profile.name.equalsIgnoreCase(medicineName) && medicines[i].profile.brand.equalsIgnoreCase(brand) && medicines[i].profile.formulation.equalsIgnoreCase(formulation)){
             return 1;
         }
     }
@@ -47,8 +47,8 @@ int findMedicine(String medicineName) {
 }
 
 // incrementing medicine quantity logic
-void increaseQuantity(String medicineName){
-    int index = findMedicine(medicineName);
+void increaseQuantity(String medicineName, String brand, String formulation){
+    int index = findMedicine(medicineName, brand , formulation);
     if( index == -1){
         Serial.println("Medicine not found!");
         return;
@@ -64,8 +64,8 @@ void increaseQuantity(String medicineName){
 }
 
 // Decrementing medicine quantity logic
-void decreaseQuantity(String medicineName){
-    int index =findMedicine(medicineName);
+void decreaseQuantity(String medicineName, String brand , String formulation){
+    int index =findMedicine(medicineName, brand, formulation);
     if(index == -1){
         Serial.println("Medicine not found!");
         return;
