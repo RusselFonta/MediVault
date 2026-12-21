@@ -87,42 +87,44 @@ void decreaseQuantity(String medicineName, String brand , String formulation){
 
 }
 
-// function to register a new medicine product
-bool registerMedicine(MedicineProfile newMedicine, int initilalQuantity){
-
-    if(initilalQuantity <= 0){
-        Serial.println("Invali quantity!: the quantity entere most be greater than zero");
+bool registerMedicine(MedicineProfile newMedicine, int initialQuantity)
+{
+    if (initialQuantity <= 0)
+    {
+        Serial.println("Invalid quantity! Enter a value greater than zero.");
         return false;
     }
 
-    if(medicineCount >= Max_Medicines){
-        Serial.println("Medicine Inventory is full!");
-            return false;
+    int index = findMedicine(
+        newMedicine.name,
+        newMedicine.brand,
+        newMedicine.formulation
+    );
+
+    // If it exists, update its quantity
+    if (index != -1)
+    {
+        medicines[index].quantity += initialQuantity;
+
+        Serial.println("Existing medicine quantity updated!");
+        return true;
     }
-    
-    int index = findMedicine(newMedicine.name, newMedicine.brand, newMedicine.formulation);
 
-    if(index != -1){
-    medicines[medicineCount].quantity += initilalQuantity;
+    // Check capacity only when registering a new medicine
+    if (medicineCount >= Max_Medicines)
+    {
+        Serial.println("Medicine inventory is full!");
+        return false;
+    }
 
-     Serial.println("Existing Medicine quantity updated!");
-     return true;
-
-    }else{
-        if(medicineCount >= Max_Medicines){
-            Serial.println("Medicine inventory is full");
-            return false;
-        }
+    // Register a new medicine
     medicines[medicineCount].profile = newMedicine;
-    medicines[medicineCount].quantity = initilalQuantity;
+    medicines[medicineCount].quantity = initialQuantity;
 
     medicineCount++;
-    Serial.println("Medicine Registered succefully");
+
+    Serial.println("Medicine registered successfully!");
     return true;
-
-    }
-
-
 };
 
 void setup()
