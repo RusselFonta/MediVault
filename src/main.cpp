@@ -21,7 +21,7 @@ struct MedicineProfile {
     String brand;
     String formulation;
 
-    float minTempearture;
+    float minTemperature;
     float maxTemperature;
     float maxHumidity;
 
@@ -39,7 +39,7 @@ int medicineCount = 0;
 int findMedicine(String medicineName, String brand, String formulation) {
     for(int i = 0 ; i < medicineCount; i++){
         if(medicines[i].profile.name.equalsIgnoreCase(medicineName) && medicines[i].profile.brand.equalsIgnoreCase(brand) && medicines[i].profile.formulation.equalsIgnoreCase(formulation)){
-            return 1;
+            return i;
         }
     }
 
@@ -83,24 +83,45 @@ void decreaseQuantity(String medicineName, String brand , String formulation){
     Serial.println(medicines[index].profile.name);
 
     Serial.print("New quantity: ");
-    Serial.print(medicines[index].quantity);
+    Serial.println(medicines[index].quantity);
 
 }
 
 // function to register a new medicine product
 bool registerMedicine(MedicineProfile newMedicine, int initilalQuantity){
+
+    if(initilalQuantity <= 0){
+        Serial.println("Invali quantity!: the quantity entere most be greater than zero");
+        return false;
+    }
+
     if(medicineCount >= Max_Medicines){
         Serial.println("Medicine Inventory is full!");
             return false;
     }
+    
+    int index = findMedicine(newMedicine.name, newMedicine.brand, newMedicine.formulation);
 
+    if(index != -1){
+    medicines[medicineCount].quantity += initilalQuantity;
+
+     Serial.println("Existing Medicine quantity updated!");
+     return true;
+
+    }else{
+        if(medicineCount >= Max_Medicines){
+            Serial.println("Medicine inventory is full");
+            return false;
+        }
     medicines[medicineCount].profile = newMedicine;
     medicines[medicineCount].quantity = initilalQuantity;
 
-     medicineCount++;
+    medicineCount++;
+    Serial.println("Medicine Registered succefully");
+    return true;
 
-     Serial.println("Medicine registered succefully!");
-     return true;
+    }
+
 
 };
 
