@@ -127,6 +127,54 @@ bool registerMedicine(MedicineProfile newMedicine, int initialQuantity)
     return true;
 };
 
+// Display medicine inventory function
+void displayMedicine()
+{
+    if (medicineCount == 0)
+    {
+        Serial.println("No medicine found in the inventory");
+        return;
+    }
+
+    Serial.println();
+    Serial.println("========== MEDICINE INVENTORY ==========");
+
+    for (int i = 0; i < medicineCount; i++)
+    {
+        Serial.println();
+        Serial.print("Medicine ");
+        Serial.println(i + 1);
+
+        Serial.print("Name: ");
+        Serial.println(medicines[i].profile.name);
+
+        Serial.print("Brand: ");
+        Serial.println(medicines[i].profile.brand);
+
+        Serial.print("Formulation: ");
+        Serial.println(medicines[i].profile.formulation);
+
+        Serial.print("Quantity: ");
+        Serial.println(medicines[i].quantity);
+
+        Serial.print("Minimum Temperature: ");
+        Serial.print(medicines[i].profile.minTemperature);
+        Serial.println(" C");
+
+        Serial.print("Maximum Temperature: ");
+        Serial.print(medicines[i].profile.maxTemperature);
+        Serial.println(" C");
+
+        Serial.print("Maximum Humidity: ");
+        Serial.print(medicines[i].profile.maxHumidity);
+        Serial.println(" %");
+
+        Serial.println("----------------------------------------");
+    }
+
+    Serial.println("========== END OF INVENTORY ============");
+}
+
 void setup()
 {
     Serial.begin(115200);
