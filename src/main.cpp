@@ -175,6 +175,22 @@ void displayMedicine()
     Serial.println("========== END OF INVENTORY ============");
 }
 
+void checkLowStock(){
+    Serial.println("\n========== STOCK STATUS ============");
+    for(int i =0 ; i < medicineCount; i++){
+        if(medicines[i].quantity <= 5){
+            Serial.print("WARNING: Low stock for ");
+            Serial.println(medicines[i].profile.name);
+        }else{
+            Serial.print("Stock available: ");
+            Serial.println(medicines[i].profile.name);
+        }
+    }
+
+    Serial.println("=========================================");
+
+}
+
 void setup()
 {
     Serial.begin(115200);
@@ -225,6 +241,7 @@ for (int i = 0; i < 25; i++)
 // Try removing one more
 decreaseQuantity("Paracetamol", "GenMed", "Tablet");
 
+checkLowStock();
 displayMedicine();
 
     display.display();
