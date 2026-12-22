@@ -200,6 +200,33 @@ void setup()
     Serial.println("DHT22 sensor initialized");
     Serial.println("MediVault is starting...");
 
+    // Temporary inventory test
+MedicineProfile paracetamol = {
+    "Paracetamol",
+    "GenMed",
+    "Tablet",
+    0.0,
+    0.0,
+    0.0
+};
+
+registerMedicine(paracetamol, 20);
+registerMedicine(paracetamol, 5);
+
+increaseQuantity("Paracetamol", "GenMed", "Tablet");
+decreaseQuantity("Paracetamol", "GenMed", "Tablet");
+
+// Test 4: Reduce quantity to zero
+for (int i = 0; i < 25; i++)
+{
+    decreaseQuantity("Paracetamol", "GenMed", "Tablet");
+}
+
+// Try removing one more
+decreaseQuantity("Paracetamol", "GenMed", "Tablet");
+
+displayMedicine();
+
     display.display();
 }
 
