@@ -3,6 +3,7 @@
 #include <Wire.h>
 #include <Adafruit_GFX.h>
 #include <Adafruit_SSD1306.h>
+#include <Preferences.h>
 
 #define DHTPIN 4
 #define DHTTYPE DHT22
@@ -15,6 +16,7 @@
 
 DHT dht(DHTPIN, DHTTYPE);
 Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+Preferences preferences;
 
 struct MedicineProfile {
     String name;
@@ -191,9 +193,47 @@ void checkLowStock(){
 
 }
 
+// svae medicine inventory to esp32 flash storage
+void saveInventory(){
+    preferences.putInt("count", medicineCount);
+
+    for(int i = 0; i < medicineCount; i++){
+
+        String key = "name" + String(i);
+        preferences.putString(key.c_str(), medicines[i].profile.name);
+
+        String brandKey = "brand" + String(i);
+        preferences.putString(brandKey.c_str(), medicines[i].profile.brand);
+
+        String formulationKey = "name" + String(i);
+        preferences.putString(formulationKey.c_str(), medicines[i].profile.formulation);
+
+        String quantityKey = "quantity" + String(i);
+        preferences.putInt(quantityKey.c_str(), medicines[i].quantity);
+
+        String minTempKey = "minTemp" + String(i);
+        String maxTempKey = "maxTemp" + String(i);
+        String maxHumidityKey = "maxHum" + String(i);
+
+        preferences.putFloat( minTempKey.c_str(), medicines[i].profile.minTemperature);
+        preferences.putFloat(maxTempKey.c_str(), medicines[i].profile.maxTemperature);
+        preferences.putFloat(maxHumidityKey.c_str(), medicines[i].profile.maxHumidity);
+
+    }
+
+    Serial.println("Medicne count save successfully!");
+}
+
 void setup()
 {
     Serial.begin(115200);
+
+    if(!preferences.begin("MediVault", false)){
+        Serial.println("Failed to initialize storage!");
+        return;
+    }
+
+    Serial.println("Storage iniialized successfully!");
 
     dht.begin();
     Wire.begin();
@@ -217,33 +257,43 @@ void setup()
     Serial.println("MediVault is starting...");
 
     // Temporary inventory test
-MedicineProfile paracetamol = {
-    "Paracetamol",
-    "GenMed",
-    "Tablet",
-    0.0,
-    0.0,
-    0.0
+    // Inventory capacity test
+
+MedicineProfile testMedicines[] = {
+    {"Paracetamol", "GenMed", "Tablet", 0, 0, 0},
+    {"Ibuprofen", "HealthPlus", "Tablet", 0, 0, 0},
+    {"Amoxicillin", "MedCare", "Capsule", 0, 0, 0},
+    {"Cetirizine", "AllerFree", "Tablet", 0, 0, 0},
+    {"Metformin", "GlucoCare", "Tablet", 0, 0, 0},
+    {"Omeprazole", "AcidSafe", "Capsule", 0, 0, 0},
+    {"Aspirin", "CardioMed", "Tablet", 0, 0, 0},
+    {"VitaminC", "NutriPlus", "Tablet", 0, 0, 0},
+    {"Loratadine", "AllerCare", "Tablet", 0, 0, 0},
+    {"Diclofenac", "PainRelief", "Tablet", 0, 0, 0},
+    {"Azithromycin", "AntiMed", "Tablet", 0, 0, 0}
 };
 
-registerMedicine(paracetamol, 20);
-registerMedicine(paracetamol, 5);
-
-increaseQuantity("Paracetamol", "GenMed", "Tablet");
-decreaseQuantity("Paracetamol", "GenMed", "Tablet");
-
-// Test 4: Reduce quantity to zero
-for (int i = 0; i < 25; i++)
+for (int i = 0; i < 11; i++)
 {
-    decreaseQuantity("Paracetamol", "GenMed", "Tablet");
+    Serial.print("\nRegistering medicine ");
+    Serial.println(i + 1);
+
+    registerMedicine(testMedicines[i], 10);
 }
 
-// Try removing one more
-decreaseQuantity("Paracetamol", "GenMed", "Tablet");
+Serial.println("\nTesting duplicate registration at full capacity:");
 
-checkLowStock();
+registerMedicine(testMedicines[0], 5);
+
+Serial.println("\nTesting invalid quantities:");
+
+registerMedicine(testMedicines[10], 0);
+registerMedicine(testMedicines[10], -5);
+
+Serial.print("\nTotal medicines registered: ");
+Serial.println(medicineCount);
+
 displayMedicine();
-
     display.display();
 }
 
