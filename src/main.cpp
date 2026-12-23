@@ -48,6 +48,8 @@ int findMedicine(String medicineName, String brand, String formulation) {
     return -1;
 }
 
+void saveInventory();
+
 // incrementing medicine quantity logic
 void increaseQuantity(String medicineName, String brand, String formulation){
     int index = findMedicine(medicineName, brand , formulation);
@@ -57,6 +59,7 @@ void increaseQuantity(String medicineName, String brand, String formulation){
     }
 
     medicines[index].quantity++;
+    saveInventory();
     Serial.println("Medicine quantity updated!");
     Serial.print("Medicine: ");
     Serial.println(medicines[index].profile.name);
@@ -79,7 +82,7 @@ void decreaseQuantity(String medicineName, String brand , String formulation){
     }
 
     medicines[index].quantity--;
-
+    saveInventory();
     Serial.println("Medicine quantity updated!");
     Serial.print("Medicine: ");
     Serial.println(medicines[index].profile.name);
@@ -108,6 +111,8 @@ bool registerMedicine(MedicineProfile newMedicine, int initialQuantity)
     {
         medicines[index].quantity += initialQuantity;
 
+        saveInventory();
+
         Serial.println("Existing medicine quantity updated!");
         return true;
     }
@@ -124,6 +129,8 @@ bool registerMedicine(MedicineProfile newMedicine, int initialQuantity)
     medicines[medicineCount].quantity = initialQuantity;
 
     medicineCount++;
+
+    saveInventory();
 
     Serial.println("Medicine registered successfully!");
     return true;
@@ -205,7 +212,7 @@ void saveInventory(){
         String brandKey = "brand" + String(i);
         preferences.putString(brandKey.c_str(), medicines[i].profile.brand);
 
-        String formulationKey = "name" + String(i);
+        String formulationKey = "formulation" + String(i);
         preferences.putString(formulationKey.c_str(), medicines[i].profile.formulation);
 
         String quantityKey = "quantity" + String(i);
@@ -221,7 +228,50 @@ void saveInventory(){
 
     }
 
-    Serial.println("Medicne count save successfully!");
+    Serial.println("Medicine inventory saved successfully!");
+}
+
+// Load medicine inventory from ESP32 flash storage
+void loadInventory(){
+    medicineCount = preferences.getInt("count", 0);
+
+    if(medicineCount <0 || medicineCount > Max_Medicines){
+        Serial.println("Invalid saved medicine count!");
+        medicineCount = 0;
+    }
+
+    Serial.print("Medicines loaded: ");
+    Serial.println(medicineCount);
+
+    for (int i = 0; i < medicineCount; i++)
+{
+    String nameKey = "name" + String(i);
+    String brandKey = "brand" + String(i);
+    String formulationKey = "formulation" + String(i);
+    String quantityKey = "quantity" + String(i);
+
+    medicines[i].profile.name =
+        preferences.getString(nameKey.c_str(), "").c_str();
+
+    medicines[i].profile.brand =
+        preferences.getString(brandKey.c_str(), "").c_str();
+
+    medicines[i].profile.formulation =
+        preferences.getString(formulationKey.c_str(), "").c_str();
+
+    medicines[i].quantity =
+        preferences.getInt(quantityKey.c_str(), 0);
+
+        String minTempKey = "minTemp" + String(i);
+        String maxTempKey = "maxTemp" + String(i);
+        String maxHumidityKey = "maxHum" + String(i);
+
+        medicines[i].profile.minTemperature = preferences.getFloat(minTempKey.c_str(), 0.0);
+        medicines[i].profile.maxTemperature = preferences.getFloat(maxTempKey.c_str(), 0.0);
+        medicines[i].profile.maxHumidity = preferences.getFloat(maxHumidityKey.c_str(), 0.0);
+
+}
+
 }
 
 void setup()
@@ -234,6 +284,9 @@ void setup()
     }
 
     Serial.println("Storage iniialized successfully!");
+
+    loadInventory();
+    displayMedicine();
 
     dht.begin();
     Wire.begin();
@@ -256,45 +309,8 @@ void setup()
     Serial.println("DHT22 sensor initialized");
     Serial.println("MediVault is starting...");
 
-    // Temporary inventory test
-    // Inventory capacity test
-
-MedicineProfile testMedicines[] = {
-    {"Paracetamol", "GenMed", "Tablet", 0, 0, 0},
-    {"Ibuprofen", "HealthPlus", "Tablet", 0, 0, 0},
-    {"Amoxicillin", "MedCare", "Capsule", 0, 0, 0},
-    {"Cetirizine", "AllerFree", "Tablet", 0, 0, 0},
-    {"Metformin", "GlucoCare", "Tablet", 0, 0, 0},
-    {"Omeprazole", "AcidSafe", "Capsule", 0, 0, 0},
-    {"Aspirin", "CardioMed", "Tablet", 0, 0, 0},
-    {"VitaminC", "NutriPlus", "Tablet", 0, 0, 0},
-    {"Loratadine", "AllerCare", "Tablet", 0, 0, 0},
-    {"Diclofenac", "PainRelief", "Tablet", 0, 0, 0},
-    {"Azithromycin", "AntiMed", "Tablet", 0, 0, 0}
-};
-
-for (int i = 0; i < 11; i++)
-{
-    Serial.print("\nRegistering medicine ");
-    Serial.println(i + 1);
-
-    registerMedicine(testMedicines[i], 10);
-}
-
-Serial.println("\nTesting duplicate registration at full capacity:");
-
-registerMedicine(testMedicines[0], 5);
-
-Serial.println("\nTesting invalid quantities:");
-
-registerMedicine(testMedicines[10], 0);
-registerMedicine(testMedicines[10], -5);
-
-Serial.print("\nTotal medicines registered: ");
-Serial.println(medicineCount);
-
-displayMedicine();
     display.display();
+
 }
 
 void readSensor()
