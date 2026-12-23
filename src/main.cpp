@@ -229,6 +229,9 @@ void saveInventory(){
     }
 
     Serial.println("Medicine inventory saved successfully!");
+
+    Serial.print("Saved medicine count: ");
+    Serial.println(preferences.getInt("count", -1));
 }
 
 // Load medicine inventory from ESP32 flash storage
@@ -294,8 +297,7 @@ void setup()
     if (!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS))
     {
         Serial.println("the initialzation of the OLED failed!");
-        while (true)
-            ;
+        while (true);
     }
 
     display.clearDisplay();
