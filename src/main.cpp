@@ -234,6 +234,47 @@ void saveInventory(){
     Serial.println(preferences.getInt("count", -1));
 }
 
+// creation of the diagnostic function
+void checkStorageConditions(float temperature, float humidity){
+    if(medicineCount == 0){
+        Serial.println("No medicines available for storage diagnostics.");
+        return;
+    }
+
+    Serial.println("\n========== STORAGE DIAGNOSTICS ==========");
+
+    for(int i = 0; i < medicineCount; i++){
+
+        bool temperatureWarning = false;
+        bool humidityWarning = false;
+
+        Serial.print("\nMedicine: ");
+        Serial.println(medicines[i].profile.name);
+
+        if(temperature < medicines[i].profile.minTemperature){
+            Serial.println("Warning: Temperature is too low!");
+            temperatureWarning = true;
+
+        }else if(temperature > medicines[i].profile.maxTemperature){
+            Serial.println("Warning: Temperature is too high");
+            temperatureWarning = true;
+        }
+
+        if(humidity > medicines[i].profile.maxHumidity){
+            Serial.println("Warning: Humidity is too high");
+            humidityWarning = true;
+        }
+
+        if(!temperatureWarning && !humidityWarning){
+            Serial.println("Storage condition are within configured limits");
+        }
+
+    }
+
+     Serial.println("\n==========================================");
+
+ }
+
 // Load medicine inventory from ESP32 flash storage
 void loadInventory(){
     medicineCount = preferences.getInt("count", 0);
